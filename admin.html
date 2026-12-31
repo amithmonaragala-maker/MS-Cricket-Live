@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket Score Admin</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #fff; padding: 16px; }
+    .box { max-width: 520px; margin: auto; background: #1e293b; padding: 18px; border-radius: 12px; }
+    label { display: block; margin-top: 10px; font-size: 14px; color: #cbd5e1; }
+    input, select { width: 100%; padding: 10px; margin-top: 4px; border-radius: 8px; border: none; font-size: 16px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button { width: 100%; margin-top: 16px; padding: 12px; font-size: 17px; font-weight: bold; border: none; border-radius: 8px; background: #00e5ff; color: #000; cursor: pointer; }
+    .msg { margin-top: 10px; text-align: center; color: #4ade80; min-height: 22px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Live Score Admin</h2>
+
+    <label>Teams</label>
+    <input id="teams" value="SL vs IND" />
+
+    <label>Status</label>
+    <select id="status">
+      <option value="LIVE">LIVE</option>
+      <option value="INNINGS BREAK">INNINGS BREAK</option>
+      <option value="WICKET">WICKET</option>
+      <option value="FOUR">FOUR</option>
+      <option value="SIX">SIX</option>
+      <option value="RESULT">RESULT</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label>Runs</label>
+        <input id="runs" type="number" value="0" />
+      </div>
+      <div>
+        <label>Wickets</label>
+        <input id="wickets" type="number" value="0" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Overs</label>
+        <input id="overs" value="0.0" />
+      </div>
+      <div>
+        <label>CRR</label>
+        <input id="crr" value="0.00" />
+      </div>
+    </div>
+
+    <label>Batters</label>
+    <input id="batters" placeholder="Pathum 24*, Kusal 11" />
+
+    <label>Bowler</label>
+    <input id="bowler" placeholder="Bumrah 3.0-0-18-1" />
+
+    <label>Info / Target</label>
+    <input id="info" placeholder="Target 185 / Need 40 in 24" />
+
+    <button onclick="sendScore()">Update Score</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script>
+    const DB_URL = "https://ms-cricket-live-42573-default-rtdb.firebaseio.com/match.json";
+
+    async function sendScore() {
+      const payload = {
+        teams: document.getElementById("teams").value.trim(),
+        status: document.getElementById("status").value,
+        runs: Number(document.getElementById("runs").value || 0),
+        wickets: Number(document.getElementById("wickets").value || 0),
+        overs: document.getElementById("overs").value.trim(),
+        crr: document.getElementById("crr").value.trim(),
+        batters: document.getElementById("batters").value.trim(),
+        bowler: document.getElementById("bowler").value.trim(),
+        info: document.getElementById("info").value.trim()
+      };
+
+      const msg = document.getElementById("msg");
+      msg.textContent = "Updating...";
+
+      try {
+        const res = await fetch(DB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        msg.textContent = res.ok ? "Updated!" : "Error: " + res.status;
+      } catch (e) {
+        msg.textContent = "Network error";
+      }
+    }
+  </script>
+</body>
+</html>
